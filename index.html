@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>秋招作战中心 · 于泽龙</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    /* 中性色阶 - 参考 Linear / Vercel */
+    --ink: #09090b;          /* 主文本 */
+    --ink-2: #27272a;        /* 次文本 */
+    --ink-3: #52525b;        /* 辅助文本 */
+    --ink-4: #a1a1aa;        /* 禁用/占位 */
+    --bg: #fafafa;           /* 页面背景 */
+    --bg-2: #f4f4f5;         /* 次背景 */
+    --bg-3: #e4e4e7;         /* 分隔背景 */
+    --line: #e4e4e7;         /* 主边框 */
+    --line-2: #f4f4f5;       /* 浅边框 */
+    --surface: #ffffff;      /* 卡片背景 */
+
+    /* 强调色 - 仅在数据可视化和关键 CTA 用 */
+    --accent: #0070f3;       /* Vercel 蓝 */
+    --accent-soft: #e6f0ff;
+    --success: #16a34a;
+    --success-soft: #dcfce7;
+    --warning: #ea580c;
+    --warning-soft: #ffedd5;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+
+    /* 阴影 - 极克制 */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+    --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.04);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.06), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-feature-settings: 'cv11', 'ss01', 'kern';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  * {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont,
+      'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei',
+      'Helvetica Neue', sans-serif;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink-4); }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* 横向 16:9 宽屏布局 */
+  .page-wrap {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+  @media (min-width: 1920px) { .page-wrap { max-width: 1760px; } }
+
+  /* 卡片 - 极简边框 + 极淡阴影 */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow .2s ease, border-color .2s ease, transform .15s ease;
+  }
+  .card:hover {
+    border-color: #d4d4d8;
+    box-shadow: var(--shadow);
+  }
+  .card-flat {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .card-soft {
+    background: var(--bg-2);
+    border-radius: 12px;
+    border: 1px solid var(--line-2);
+  }
+
+  /* 优先级 - 单色高对比 */
+  .priority-S {
+    background: var(--ink); color: var(--surface);
+    font-weight: 600; letter-spacing: 0.04em;
+  }
+  .priority-A {
+    background: var(--bg-3); color: var(--ink);
+    font-weight: 500;
+  }
+  .priority-B {
+    background: var(--bg-2); color: var(--ink-3);
+    font-weight: 500;
+  }
+  .priority-C {
+    background: transparent; color: var(--ink-4);
+    border: 1px solid var(--line);
+  }
+
+  /* 状态 - 低饱和原色 */
+  .status-未投递 { background: var(--bg-2); color: var(--ink-3); }
+  .status-已投递 { background: var(--accent-soft); color: #0050b3; }
+  .status-已笔试 { background: #f0e9ff; color: #5b21b6; }
+  .status-一面 { background: #fff7ed; color: #9a3412; }
+  .status-二面 { background: #ffedd5; color: #9a3412; font-weight: 500; }
+  .status-三面 { background: #fee2e2; color: #991b1b; font-weight: 500; }
+  .status-终面 { background: #fce7f3; color: #9d174d; font-weight: 500; }
+  .status-Offer {
+    background: var(--ink); color: var(--surface);
+    font-weight: 600; letter-spacing: 0.02em;
+  }
+  .status-已拒 { background: var(--bg-2); color: var(--ink-4); text-decoration: line-through; }
+
+  /* 知识掌握度 */
+  .level-0 { background: var(--bg-2); color: var(--ink-4); }
+  .level-1 { background: #fff7ed; color: #9a3412; }
+  .level-2 { background: var(--accent-soft); color: #0050b3; }
+  .level-3 { background: var(--success-soft); color: #14532d; font-weight: 600; }
+
+  .stale-warn {
+    border-color: var(--warning) !important;
+    background: linear-gradient(180deg, var(--warning-soft) 0%, var(--surface) 50%) !important;
+  }
+
+  /* 导航 */
+  nav.topnav {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-btn {
+    color: var(--ink-3);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    transition: background .15s ease, color .15s ease;
+    border: 1px solid transparent;
+  }
+  .nav-btn:hover {
+    background: var(--bg-2);
+    color: var(--ink);
+  }
+  .nav-active {
+    background: var(--ink) !important;
+    color: var(--surface) !important;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* 按钮 - Stripe / Vercel 风 */
+  .btn-primary {
+    background: var(--ink);
+    color: var(--surface);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    box-shadow: var(--shadow-sm);
+    transition: background .15s ease, transform .1s ease, box-shadow .15s ease;
+    border: 1px solid var(--ink);
+  }
+  .btn-primary:hover {
+    background: #18181b;
+    box-shadow: var(--shadow);
+  }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-soft {
+    background: var(--surface);
+    color: var(--ink-2);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    border: 1px solid var(--line);
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .btn-soft:hover {
+    background: var(--bg-2);
+    border-color: var(--bg-3);
+  }
+  .btn-ghost {
+    color: var(--ink-3);
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 6px;
+    transition: background .15s ease, color .15s ease;
+  }
+  .btn-ghost:hover { background: var(--bg-2); color: var(--ink); }
+
+  /* 输入 - 极简 */
+  .input {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 400;
+    background: var(--surface);
+    color: var(--ink);
+    transition: border-color .15s ease, box-shadow .15s ease;
+    letter-spacing: -0.005em;
+  }
+  .input::placeholder { color: var(--ink-4); }
+  .input:focus {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(9, 9, 11, 0.06);
+  }
+
+  /* 数字 - 仪表盘质感 */
+  .stat-num {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-feature-settings: 'tnum';
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-3);
+    letter-spacing: 0.01em;
+    text-transform: none;
+  }
+  .stat-sub {
+    font-size: 11px;
+    color: var(--ink-4);
+    font-feature-settings: 'tnum';
+  }
+
+  /* 标题层级 */
+  .title-lg {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .title-md {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .title-sm {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+  }
+  .text-meta {
+    font-size: 11px;
+    color: var(--ink-4);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+  .mono {
+    font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+    font-feature-settings: 'tnum';
+  }
+
+  /* 动效 */
+  .anim-fade { animation: fadeIn .3s cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  .anim-pop { animation: popIn .2s cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* 模态框 */
+  .modal-backdrop {
+    background: rgba(9, 9, 11, 0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  details summary { cursor: pointer; list-style: none; outline: none; }
+  details summary::-webkit-details-marker { display: none; }
+  textarea, input, select { font-family: inherit; }
+
+  /* 看板列 */
+  .kb-col {
+    background: var(--bg-2);
+    border-radius: 10px;
+    padding: 8px;
+    min-height: 360px;
+    border: 1px solid transparent;
+    transition: border-color .15s;
+  }
+  .kb-col:hover { border-color: var(--line); }
+  .kb-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px;
+    cursor: pointer;
+    transition: all .15s ease;
+    box-shadow: var(--shadow-sm);
+  }
+  .kb-card:hover {
+    border-color: var(--ink-4);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+  }
+
+  /* 部门徽章 */
+  .dept-badge {
+    background: var(--bg-2);
+    color: var(--ink-3);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    border: 1px solid var(--line);
+  }
+
+  /* 公司 logo */
+  .logo {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: var(--surface);
+    font-size: 14px;
+    background: var(--ink-3);
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .logo img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    background: var(--surface);
+    padding: 2px;
+  }
+  .logo-sm { width: 24px; height: 24px; font-size: 11px; border-radius: 6px; }
+  .logo-lg { width: 44px; height: 44px; font-size: 16px; border-radius: 10px; }
+
+  /* 类别色 - 极克制 */
+  .cat-Agent平台 { color: #1d4ed8; }
+  .cat-智能客服 { color: #15803d; }
+  .cat-ToC内容 { color: #be185d; }
+  .cat-体制 { color: #6d28d9; }
+  .cat-创业 { color: #c2410c; }
+
+  /* tooltip */
+  .tip { position: relative; }
+  .tip:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 100%; left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink); color: var(--surface);
+    padding: 5px 9px; border-radius: 6px;
+    font-size: 11px; font-weight: 500;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    margin-bottom: 6px;
+    z-index: 10;
+    box-shadow: var(--shadow-md);
+    animation: popIn .15s ease;
+  }
+  .tip:hover::before {
+    content: '';
+    position: absolute;
+    bottom: 100%; left: 50%;
+    transform: translateX(-50%);
+    border: 4px solid transparent;
+    border-top-color: var(--ink);
+    margin-bottom: -2px;
+    z-index: 10;
+  }
+
+  /* 仪表盘卡片 hover 抬升 */
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+    transition: all .2s ease;
+  }
+  .stat-card:hover {
+    border-color: #d4d4d8;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* 微妙的彩色装饰条 */
+  .accent-bar {
+    position: absolute;
+    top: 0; left: 12px; right: 12px;
+    height: 2px;
+    border-radius: 0 0 2px 2px;
+    background: var(--ink);
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .stat-card:hover .accent-bar { opacity: 1; }
+
+  /* 表格 */
+  table th { font-weight: 500; color: var(--ink-3); font-size: 12px; }
+  table td { font-size: 13px; }
+
+  /* 分割线 */
+  .divider {
+    height: 1px;
+    background: var(--line);
+    margin: 16px 0;
+  }
+
+  /* Tab 数字徽章 */
+  .badge-count {
+    background: var(--bg-2);
+    color: var(--ink-3);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 10px;
+    margin-left: 6px;
+    font-feature-settings: 'tnum';
+  }
+  .nav-active .badge-count {
+    background: rgba(255,255,255,0.18);
+    color: rgba(255,255,255,0.9);
+  }
+</style>
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<nav class="topnav" style="position: sticky; top: 0; z-index: 40;">
+  <div class="page-wrap py-3 flex items-center gap-6">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white font-semibold text-sm" style="background: var(--ink); box-shadow: var(--shadow-sm); letter-spacing: -0.02em;">秋</div>
+      <div>
+        <div class="title-sm" style="line-height: 1.2;">秋招作战中心</div>
+        <div class="text-meta" style="line-height: 1.3;">于泽龙 · 27 届 AIPM</div>
+      </div>
+    </div>
+    <div class="flex gap-0.5 flex-1 ml-4" id="nav-tabs">
+      <button data-tab="dashboard" class="nav-btn nav-active">仪表盘</button>
+      <button data-tab="companies" class="nav-btn">公司库</button>
+      <button data-tab="apply" class="nav-btn">投递追踪</button>
+      <button data-tab="qa" class="nav-btn">题库</button>
+      <button data-tab="quiz" class="nav-btn">模拟卡片</button>
+      <button data-tab="concepts" class="nav-btn">知识自检</button>
+      <button data-tab="reverse" class="nav-btn">反向提问</button>
+      <button data-tab="resume" class="nav-btn">简历&文档</button>
+    </div>
+    <div class="flex gap-2 items-center">
+      <button onclick="addCompany()" class="btn-primary tip" data-tip="快速新增一家公司或部门">+ 新增</button>
+      <button onclick="exportData()" class="btn-soft tip" data-tip="导出 JSON 备份">⬇ 备份</button>
+      <button onclick="document.getElementById('importFile').click()" class="btn-soft tip" data-tip="从 JSON 导入">⬆ 导入</button>
+      <button onclick="showShortcutsHelp()" class="btn-soft tip" data-tip="键盘快捷键 (?)">⌨️</button>
+      <input type="file" id="importFile" hidden accept=".json" onchange="importData(event)">
+    </div>
+  </div>
+</nav>
+
+<main class="page-wrap py-6">
+
+<!-- ========== 仪表盘 ========== -->
+<section id="tab-dashboard" class="tab anim-fade">
+  <div class="grid grid-cols-4 gap-3 mb-4">
+    <div class="stat-card relative">
+      <div class="accent-bar"></div>
+      <div class="stat-label">已投递</div>
+      <div class="stat-num mt-2.5" id="stat-applied">0</div>
+      <div class="stat-sub mt-2">/ <span id="stat-total">0</span> 条记录</div>
+    </div>
+    <div class="stat-card relative">
+      <div class="accent-bar" style="background: var(--warning);"></div>
+      <div class="stat-label">进面试</div>
+      <div class="stat-num mt-2.5" id="stat-interview">0</div>
+      <div class="stat-sub mt-2">进面率 <span id="stat-interview-rate" class="mono">-</span></div>
+    </div>
+    <div class="stat-card relative">
+      <div class="accent-bar" style="background: var(--success);"></div>
+      <div class="stat-label">Offer</div>
+      <div class="stat-num mt-2.5" id="stat-offer">0</div>
+      <div class="stat-sub mt-2">转化率 <span id="stat-offer-rate" class="mono">-</span></div>
+    </div>
+    <div class="stat-card relative">
+      <div class="accent-bar" style="background: var(--danger);"></div>
+      <div class="stat-label">超 7 天未跟进</div>
+      <div class="stat-num mt-2.5" id="stat-stale">0</div>
+      <div class="stat-sub mt-2">需主动跟进</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-3 gap-4 mb-4">
+    <div class="col-span-2 card p-5">
+      <div class="flex justify-between items-baseline mb-4">
+        <div class="title-md">投递漏斗</div>
+        <div class="text-meta">9 个状态 · 实时</div>
+      </div>
+      <canvas id="funnel-chart" height="100"></canvas>
+    </div>
+    <div class="card p-5">
+      <div class="flex justify-between items-baseline mb-4">
+        <div class="title-md">类别分布</div>
+      </div>
+      <canvas id="category-chart" height="180"></canvas>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-3 gap-4 mb-4">
+    <div class="card p-5">
+      <div class="flex justify-between items-baseline mb-3">
+        <div class="title-md">📈 投递时间轴</div>
+        <span class="text-meta">按周聚合</span>
+      </div>
+      <canvas id="timeline-chart" height="120"></canvas>
+    </div>
+    <div class="card p-5">
+      <div class="flex justify-between items-baseline mb-3">
+        <div class="title-md">📅 月历视图</div>
+        <span class="text-meta" id="calendar-month">-</span>
+      </div>
+      <div id="mini-calendar"></div>
+    </div>
+    <div class="card p-5">
+      <div class="flex justify-between items-baseline mb-3">
+        <div class="title-md">🎯 Offer 画像</div>
+        <span class="text-meta">拿到后自动分析</span>
+      </div>
+      <div id="offer-profile"></div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4 mb-4">
+    <div class="card p-5">
+      <div class="flex justify-between items-baseline mb-3">
+        <div class="title-md">📅 近期面试</div>
+        <button onclick="switchTab('apply')" class="btn-ghost">查看全部 →</button>
+      </div>
+      <div id="upcoming-interviews" class="space-y-1"></div>
+    </div>
+    <div class="card p-5">
+      <div class="flex justify-between items-baseline mb-3">
+        <div class="title-md">📋 本周任务</div>
+        <span class="text-meta" id="current-week">第 1 周</span>
+      </div>
+      <div id="week-tasks-summary" class="space-y-1"></div>
+    </div>
+  </div>
+
+  <div class="card p-5" style="background: linear-gradient(135deg, var(--bg-2) 0%, var(--surface) 100%);">
+    <div class="flex items-start gap-3">
+      <div class="text-xl" style="line-height: 1;">💡</div>
+      <div class="flex-1">
+        <div class="title-sm mb-1">今日建议</div>
+        <div class="text-sm" style="color: var(--ink-2); line-height: 1.6;" id="today-suggestion">加载中...</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 公司库 ========== -->
+<section id="tab-companies" class="tab hidden anim-fade">
+  <div class="card p-4 mb-4">
+    <div class="flex flex-wrap gap-2 items-center">
+      <input type="text" id="company-search" placeholder="🔍 搜索公司 / 部门 / 产品 / 匹配点..." class="input flex-1 min-w-64">
+      <select id="company-filter-cat" class="input">
+        <option value="">全部类别</option>
+        <option>Agent平台</option>
+        <option>智能客服</option>
+        <option>ToC内容</option>
+        <option>体制</option>
+        <option>创业</option>
+      </select>
+      <select id="company-filter-pri" class="input">
+        <option value="">全部优先级</option>
+        <option>S</option><option>A</option><option>B</option><option>C</option>
+      </select>
+      <select id="company-filter-status" class="input">
+        <option value="">全部状态</option>
+        <option>未投递</option><option>已投递</option><option>已笔试</option>
+        <option>一面</option><option>二面</option><option>三面</option>
+        <option>终面</option><option>Offer</option><option>已拒</option>
+      </select>
+      <span class="text-xs" style="color: var(--ink-4);">共 <span id="company-count">0</span> 条</span>
+    </div>
+  </div>
+  <div id="companies-grid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+</section>
+
+<!-- ========== 投递追踪 ========== -->
+<section id="tab-apply" class="tab hidden anim-fade">
+  <div class="card-soft p-3 mb-3 text-xs flex items-center gap-3" style="color: var(--ink-3);">
+    <span>💡</span>
+    <span>点击卡片可编辑详情。同公司多个部门会作为独立卡片显示。超过 7 天未更新自动标橙提醒跟进。</span>
+  </div>
+  <div id="kanban" class="grid grid-cols-9 gap-2"></div>
+</section>
+
+<!-- ========== 题库 ========== -->
+<section id="tab-qa" class="tab hidden anim-fade">
+  <div class="card p-4 mb-4 flex flex-wrap gap-2 items-center">
+    <input type="text" id="qa-search" placeholder="🔍 搜索题目 / 答案..." class="input flex-1 min-w-64">
+    <select id="qa-filter-cat" class="input">
+      <option value="">全部分类</option>
+    </select>
+    <button onclick="toggleAllAnswers()" class="btn-soft">展开/收起</button>
+  </div>
+  <div id="qa-list" class="space-y-3"></div>
+</section>
+
+<!-- ========== 模拟卡片 ========== -->
+<section id="tab-quiz" class="tab hidden anim-fade">
+  <div class="max-w-3xl mx-auto">
+    <div class="card p-10 text-center mb-4">
+      <div class="text-xs mb-2" style="color: var(--ink-4);">第 <span id="quiz-idx">1</span> / <span id="quiz-total">30</span> 题</div>
+      <div class="text-xs px-3 py-1 inline-block rounded-full mb-4" style="background: var(--brand-soft); color: var(--brand);" id="quiz-cat">分类</div>
+      <div class="text-xl font-semibold mt-3" style="color: var(--ink);" id="quiz-q">题目加载中...</div>
+      <div id="quiz-a-wrap" class="hidden mt-6 text-left rounded-lg p-5 text-sm whitespace-pre-wrap leading-relaxed" style="background: var(--bg-2); color: var(--ink-2);"></div>
+      <div class="flex gap-2 justify-center mt-6">
+        <button onclick="quizPrev()" class="btn-soft">← 上一题</button>
+        <button onclick="quizReveal()" class="btn-primary" id="quiz-reveal-btn">🔍 显示答案</button>
+        <button onclick="quizNext()" class="btn-soft">下一题 →</button>
+        <button onclick="quizRandom()" class="btn-soft">🎲 随机</button>
+      </div>
+    </div>
+    <div class="text-center text-xs mb-3" style="color: var(--ink-4);">先脑里默答 → 点显示答案对照 → 标记掌握度</div>
+    <div class="flex gap-2 justify-center">
+      <button onclick="quizMark(0)" class="btn-soft">未掌握</button>
+      <button onclick="quizMark(1)" class="btn-soft" style="background: #fef3c7; color: #92400e;">部分会</button>
+      <button onclick="quizMark(2)" class="btn-soft" style="background: #dbeafe; color: #1d4ed8;">基本会</button>
+      <button onclick="quizMark(3)" class="btn-soft" style="background: #d1fae5; color: #065f46;">完全会</button>
+    </div>
+    <div id="quiz-mastery" class="text-center text-xs mt-3" style="color: var(--ink-4);"></div>
+  </div>
+</section>
+
+<!-- ========== 知识自检 ========== -->
+<section id="tab-concepts" class="tab hidden anim-fade">
+  <div class="card p-4 mb-4">
+    <div class="flex flex-wrap gap-2 items-center mb-3">
+      <input type="text" id="concept-search" placeholder="🔍 搜索概念..." class="input flex-1 min-w-64">
+      <select id="concept-filter-cat" class="input">
+        <option value="">全部分类</option>
+      </select>
+      <select id="concept-filter-level" class="input">
+        <option value="">全部掌握度</option>
+        <option value="0">未学 (0)</option>
+        <option value="1">知道 (1)</option>
+        <option value="2">理解 (2)</option>
+        <option value="3">会讲 (3)</option>
+      </select>
+    </div>
+    <div class="flex gap-2 text-xs flex-wrap items-center" style="color: var(--ink-3);">
+      <span>统计：</span>
+      <span id="concept-stat-0" class="px-2 py-0.5 rounded level-0"></span>
+      <span id="concept-stat-1" class="px-2 py-0.5 rounded level-1"></span>
+      <span id="concept-stat-2" class="px-2 py-0.5 rounded level-2"></span>
+      <span id="concept-stat-3" class="px-2 py-0.5 rounded level-3"></span>
+      <span class="ml-auto" style="color: var(--ink-4);">点圆点切换：⚪ 未学 → 🟡 知道 → 🔵 理解 → 🟢 会讲</span>
+    </div>
+  </div>
+  <div id="concepts-grid" class="grid grid-cols-2 xl:grid-cols-3 gap-3"></div>
+</section>
+
+<!-- ========== 反向提问 ========== -->
+<section id="tab-reverse" class="tab hidden anim-fade">
+  <div class="card-soft p-4 mb-4 text-sm" style="background: #fffbeb; border-color: #fde68a;">
+    💡 <b>使用方式</b>：根据面试官层级 / 公司类型选 2-3 个问题，点旁边「复制」拿走。临场最好亲自改一两个词使其更贴合公司。
+  </div>
+  <div id="reverse-list" class="space-y-3"></div>
+</section>
+
+<!-- ========== 简历&文档 ========== -->
+<section id="tab-resume" class="tab hidden anim-fade">
+  <!-- 当前预览区 -->
+  <div class="card p-4 mb-4 flex justify-between items-center">
+    <div class="flex items-center gap-3">
+      <div>
+        <div class="font-semibold text-sm" id="resume-current-name">加载中...</div>
+        <div class="text-xs mt-0.5" style="color: var(--ink-4);" id="resume-current-meta">-</div>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="downloadCurrentResume()" class="btn-soft">⬇ 下载</button>
+      <button onclick="document.getElementById('resume-upload').click()" class="btn-primary tip" data-tip="追加新版本，不会覆盖原有简历">+ 上传新版本</button>
+      <input type="file" id="resume-upload" hidden accept="application/pdf" onchange="uploadResume(event)">
+    </div>
+  </div>
+  <div class="card overflow-hidden mb-5" style="height: 900px; padding: 0;">
+    <iframe id="resume-iframe" class="w-full h-full" frameborder="0"></iframe>
+  </div>
+
+  <!-- 版本列表 -->
+  <div class="card p-5 mb-5">
+    <div class="flex justify-between items-center mb-3">
+      <div>
+        <div class="font-semibold text-sm">📂 简历版本库</div>
+        <div class="text-xs mt-0.5" style="color: var(--ink-4);">每次上传都是<b style="color: var(--ink-2);">追加新版本</b>，不会覆盖原有简历；不需要的版本可以手动删除</div>
+      </div>
+      <span class="text-xs" style="color: var(--ink-4);">共 <span id="resume-count">0</span> 个版本 · 存储在浏览器 IndexedDB（不上传）</span>
+    </div>
+    <div id="resume-list" class="space-y-2"></div>
+  </div>
+
+  <!-- 配套手册 -->
+  <div class="card p-5">
+    <div class="font-semibold text-sm mb-4">📚 配套作战手册</div>
+    <div class="grid grid-cols-3 gap-3">
+      <a href="../AIPM秋招简历项目深度学习手册.docx" class="card p-4 hover:bg-gray-50">
+        <div class="font-medium text-sm">📘 三大新方向手册</div>
+        <div class="text-xs mt-1" style="color: var(--ink-4);">知识库 / 评测 / 记忆库</div>
+      </a>
+      <a href="../简历项目深度学习手册（现有版）.docx" class="card p-4 hover:bg-gray-50">
+        <div class="font-medium text-sm">📗 现有 8 项目手册</div>
+        <div class="text-xs mt-1" style="color: var(--ink-4);">腾讯 / 快手 / 智海 全项目</div>
+      </a>
+      <a href="../AI前沿动态与多模态生产手册.docx" class="card p-4 hover:bg-gray-50">
+        <div class="font-medium text-sm">📕 AI 前沿动态手册</div>
+        <div class="text-xs mt-1" style="color: var(--ink-4);">模型 / 多模态 / 创作 SOP</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- 模态框 -->
+<div id="modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal()">
+  <div class="bg-white shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl p-6 anim-fade">
+    <div class="flex justify-between items-center mb-5">
+      <h3 class="text-lg font-semibold" id="modal-title">编辑公司</h3>
+      <button onclick="closeModal()" class="text-2xl leading-none" style="color: var(--ink-4);">×</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- 简历元信息编辑模态框 -->
+<div id="resume-meta-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeResumeMetaModal()">
+  <div class="bg-white shadow-2xl w-full max-w-md rounded-2xl p-6 anim-fade">
+    <div class="flex justify-between items-center mb-5">
+      <h3 class="text-lg font-semibold">简历版本信息</h3>
+      <button onclick="closeResumeMetaModal()" class="text-2xl leading-none" style="color: var(--ink-4);">×</button>
+    </div>
+    <div class="space-y-3 text-sm" id="resume-meta-body"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+// ============ 全局状态 ============
+const STORAGE_KEY = 'qiuzhao_war_room_v1';
+const DOMAIN_VERSION = 2;  // 每次升级 PRESET_DATA 中的 domain 时 +1，触发同步
+const RESUME_DB = 'qiuzhao_resumes';
+const RESUME_STORE = 'files';
+let state = loadState();
+let currentTab = 'dashboard';
+let quizIdx = 0;
+let quizRevealed = false;
+let charts = {};
+let currentResumeBlob = null;  // 当前预览中的 Blob URL
+
+// ============ IndexedDB（简历存储）============
+function openResumeDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(RESUME_DB, 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(RESUME_STORE)) {
+        db.createObjectStore(RESUME_STORE, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function dbPut(record) {
+  const db = await openResumeDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(RESUME_STORE, 'readwrite');
+    tx.objectStore(RESUME_STORE).put(record);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function dbGet(id) {
+  const db = await openResumeDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(RESUME_STORE, 'readonly');
+    const req = tx.objectStore(RESUME_STORE).get(id);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function dbAll() {
+  const db = await openResumeDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(RESUME_STORE, 'readonly');
+    const req = tx.objectStore(RESUME_STORE).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function dbDel(id) {
+  const db = await openResumeDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(RESUME_STORE, 'readwrite');
+    tx.objectStore(RESUME_STORE).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function loadState() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try {
+      const s = JSON.parse(saved);
+      // 数据迁移：补字段
+      if (s.companies) s.companies.forEach(c => {
+        if (c.dept === undefined) c.dept = '';
+        if (c.domain === undefined) c.domain = '';
+        if (c.resumeId === undefined) c.resumeId = 'default';  // 简历版本绑定
+      });
+      // 强制刷新内置 domain（用户手动改过的不动）
+      if (s._domainVer !== DOMAIN_VERSION
+          && s.companies && window.PRESET_DATA && window.PRESET_DATA.companies) {
+        const presetMap = {};
+        window.PRESET_DATA.companies.forEach(p => { presetMap[p.name] = p.domain; });
+        s.companies.forEach(c => {
+          if (presetMap[c.name] !== undefined && !c._userSetDomain) {
+            c.domain = presetMap[c.name];
+          }
+        });
+        s._domainVer = DOMAIN_VERSION;
+      }
+      // 简历元数据
+      if (!s.resumes) s.resumes = [];
+      if (!s.defaultResumeId) s.defaultResumeId = 'default';
+      return s;
+    } catch(e) {}
+  }
+  const init = JSON.parse(JSON.stringify(window.PRESET_DATA));
+  init.companies.forEach(c => {
+    if (c.dept === undefined) c.dept = '';
+    if (c.domain === undefined) c.domain = '';
+    if (c.resumeId === undefined) c.resumeId = 'default';
+  });
+  init._domainVer = DOMAIN_VERSION;
+  init.resumes = [];
+  init.defaultResumeId = 'default';
+  return init;
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `秋招作战中心-备份-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function importData(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = (ev) => {
+    try {
+      state = JSON.parse(ev.target.result);
+      state.companies.forEach(c => { if (c.dept === undefined) c.dept = ''; });
+      saveState();
+      switchTab(currentTab);
+      alert('导入成功');
+    } catch(err) { alert('导入失败：' + err.message); }
+  };
+  r.readAsText(f);
+}
+
+// ============ Tab ============
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+function switchTab(name) {
+  currentTab = name;
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.toggle('nav-active', b.dataset.tab === name);
+  });
+  document.querySelectorAll('.tab').forEach(t => t.classList.add('hidden'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'companies') renderCompanies();
+  if (name === 'apply') renderKanban();
+  if (name === 'qa') renderQA();
+  if (name === 'quiz') renderQuiz();
+  if (name === 'concepts') renderConcepts();
+  if (name === 'reverse') renderReverse();
+  if (name === 'resume') renderResume();
+}
+
+// ============ 仪表盘 ============
+function renderDashboard() {
+  const cs = state.companies;
+  const total = cs.length;
+  const applied = cs.filter(c => c.status !== '未投递').length;
+  const interview = cs.filter(c => ['一面','二面','三面','终面'].includes(c.status)).length;
+  const offer = cs.filter(c => c.status === 'Offer').length;
+  const today = new Date();
+  const stale = cs.filter(c => {
+    if (['未投递','Offer','已拒'].includes(c.status)) return false;
+    if (!c.lastUpdate) return false;
+    return (today - new Date(c.lastUpdate)) / (1000*60*60*24) > 7;
+  }).length;
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-applied').textContent = applied;
+  document.getElementById('stat-interview').textContent = interview;
+  document.getElementById('stat-offer').textContent = offer;
+  document.getElementById('stat-stale').textContent = stale;
+  document.getElementById('stat-interview-rate').textContent =
+    applied ? Math.round(interview/applied*100)+'%' : '-';
+  document.getElementById('stat-offer-rate').textContent =
+    applied ? Math.round(offer/applied*100)+'%' : '-';
+
+  const stages = ['未投递','已投递','已笔试','一面','二面','三面','终面','Offer','已拒'];
+  const counts = stages.map(s => cs.filter(c => c.status === s).length);
+  // 极简灰阶 + 终态强调（Offer 黑色，其他从浅到深的灰）
+  const colors = ['#f4f4f5','#e4e4e7','#d4d4d8','#a1a1aa','#71717a','#52525b','#3f3f46','#09090b','#fafafa'];
+  if (charts.funnel) charts.funnel.destroy();
+  charts.funnel = new Chart(document.getElementById('funnel-chart'), {
+    type: 'bar',
+    data: { labels: stages, datasets: [{ data: counts, backgroundColor: colors, borderRadius: 4, borderSkipped: false, borderWidth: stages.map(s => s==='已拒'?1:0), borderColor: '#e4e4e7' }] },
+    options: {
+      plugins: {legend: {display:false}, tooltip: {backgroundColor:'#09090b', titleColor:'#fafafa', bodyColor:'#fafafa', padding: 10, cornerRadius: 6, titleFont:{size:11,weight:'600'}, bodyFont:{size:11}}},
+      scales: {
+        y: {beginAtZero:true, ticks: {stepSize:1, color:'#a1a1aa', font:{size:10,family:'Inter'}}, grid: {color:'#f4f4f5'}, border: {display: false}},
+        x: {ticks: {color:'#52525b', font:{size:11,family:'Inter',weight:'500'}}, grid: {display: false}, border: {color:'#e4e4e7'}}
+      }
+    }
+  });
+
+  const cats = {};
+  cs.forEach(c => { cats[c.category] = (cats[c.category]||0)+1; });
+  if (charts.category) charts.category.destroy();
+  charts.category = new Chart(document.getElementById('category-chart'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(cats),
+      datasets: [{
+        data: Object.values(cats),
+        backgroundColor: ['#09090b','#3f3f46','#71717a','#a1a1aa','#d4d4d8'],
+        borderWidth: 2, borderColor: '#ffffff'
+      }]
+    },
+    options: { plugins: {legend: {position:'bottom', labels:{font:{size:11,family:'Inter',weight:'500'}, color:'#52525b', padding: 12, boxWidth: 12, boxHeight: 12}}, tooltip: {backgroundColor:'#09090b', titleColor:'#fafafa', bodyColor:'#fafafa', padding: 10, cornerRadius: 6}}, cutout: '70%' }
+  });
+
+  const upcoming = cs.filter(c => c.interviewDate)
+    .sort((a,b) => a.interviewDate.localeCompare(b.interviewDate))
+    .slice(0,5);
+  document.getElementById('upcoming-interviews').innerHTML = upcoming.length ? upcoming.map(c => `
+    <div class="flex justify-between items-center text-sm py-2 px-2 hover:bg-gray-50 rounded cursor-pointer transition" onclick="editCompany('${c.id}')">
+      <div class="flex items-center gap-2">
+        ${logoHTML(c, 'sm')}
+        <div>
+          <div class="font-medium text-sm">${c.name}${c.dept?'<span class="dept-badge ml-1">'+c.dept+'</span>':''}</div>
+          <div class="text-xs mt-0.5" style="color: var(--ink-4);">${c.status}</div>
+        </div>
+      </div>
+      <div class="text-xs font-mono" style="color: var(--accent);">${c.interviewDate}</div>
+    </div>
+  `).join('') : '<div class="text-sm text-center py-6" style="color: var(--ink-4);">暂无面试安排</div>';
+
+  const wk = state.weeklyTasks[0];
+  const done = wk.tasks.filter(t => t.done).length;
+  document.getElementById('current-week').textContent = wk.week;
+  document.getElementById('week-tasks-summary').innerHTML = `
+    <div class="text-xs mb-1" style="color: var(--ink-4);">${wk.focus} · ${done}/${wk.tasks.length}</div>
+    <div class="bg-gray-100 h-1.5 rounded-full overflow-hidden mb-3">
+      <div class="h-full transition-all" style="width:${done/wk.tasks.length*100}%; background: var(--ink);"></div>
+    </div>
+    ${wk.tasks.map(t => `
+      <label class="flex items-start gap-2 text-sm cursor-pointer hover:bg-gray-50 py-1 px-1 rounded">
+        <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')" class="mt-1 accent-slate-900">
+        <span class="${t.done?'line-through':''}" style="color: ${t.done?'var(--ink-4)':'var(--ink-2)'};">${t.task}</span>
+      </label>
+    `).join('')}
+  `;
+
+  let s = '';
+  if (applied === 0) {
+    s = '🎯 还未开始投递。建议先完成本周任务（公司清单 / 模拟面试），再选 1-2 家 B/C 优先级公司练手投递。';
+  } else if (stale > 0) {
+    s = `⚠️ 有 ${stale} 家公司超过 7 天未跟进，建议今天主动联系（HR 邮件 / 官方平台查询状态）。`;
+  } else if (interview > 0) {
+    s = `🔥 当前有 ${interview} 家在面试中。重点：①回顾该公司档案 ②模拟讲解项目 ③准备 3 个反向提问。`;
+  } else {
+    s = `✅ 节奏稳定。今日建议：①查看公司清单中未投递的 S/A 优先级 ②补强知识自检中 Level 0/1 的概念。`;
+  }
+  document.getElementById('today-suggestion').textContent = s;
+
+  // ============ 新增：投递时间轴 ============
+  renderTimelineChart(cs);
+  // ============ 新增：月历 ============
+  renderMiniCalendar(cs);
+  // ============ 新增：Offer 画像 ============
+  renderOfferProfile(cs);
+}
+
+// 投递时间轴：最近 8 周
+function renderTimelineChart(cs) {
+  const buckets = [];
+  const labels = [];
+  const today = new Date();
+  // 找本周一
+  const d0 = new Date(today);
+  const day = d0.getDay() || 7;  // 周日=7
+  d0.setDate(d0.getDate() - (day - 1));
+  d0.setHours(0,0,0,0);
+  for (let i = 7; i >= 0; i--) {
+    const ws = new Date(d0); ws.setDate(ws.getDate() - i*7);
+    const we = new Date(ws); we.setDate(we.getDate() + 7);
+    labels.push(`${ws.getMonth()+1}/${ws.getDate()}`);
+    let count = 0;
+    cs.forEach(c => {
+      if (c.applyDate) {
+        const ad = new Date(c.applyDate);
+        if (ad >= ws && ad < we) count++;
+      }
+    });
+    buckets.push(count);
+  }
+  if (charts.timeline) charts.timeline.destroy();
+  charts.timeline = new Chart(document.getElementById('timeline-chart'), {
+    type: 'bar',
+    data: { labels, datasets: [{ data: buckets, backgroundColor: '#09090b', borderRadius: 4, borderSkipped: false, maxBarThickness: 18 }] },
+    options: {
+      plugins: {legend: {display:false}, tooltip: {backgroundColor:'#09090b', titleColor:'#fafafa', bodyColor:'#fafafa', padding: 8, cornerRadius: 6, callbacks: {title: (i) => `周一 ${i[0].label}`, label: (i) => `投递 ${i.parsed.y} 家`}}},
+      scales: {
+        y: {beginAtZero:true, ticks: {stepSize:1, color:'#a1a1aa', font:{size:10,family:'Inter'}}, grid: {color:'#f4f4f5'}, border: {display:false}},
+        x: {ticks: {color:'#52525b', font:{size:10,family:'Inter'}}, grid: {display:false}, border: {color:'#e4e4e7'}}
+      }
+    }
+  });
+}
+
+// 月历：当月日历，标记面试日
+function renderMiniCalendar(cs) {
+  const today = new Date();
+  const y = today.getFullYear(), m = today.getMonth();
+  const first = new Date(y, m, 1);
+  const last = new Date(y, m+1, 0);
+  document.getElementById('calendar-month').textContent = `${y} 年 ${m+1} 月`;
+
+  // 收集面试日 → {dateStr: [c, c, ...]}
+  const interviewMap = {};
+  cs.forEach(c => {
+    if (c.interviewDate && /^\d{4}-\d{2}-\d{2}/.test(c.interviewDate)) {
+      const ds = c.interviewDate.slice(0,10);
+      (interviewMap[ds] = interviewMap[ds] || []).push(c);
+    }
+  });
+
+  // 周一开始
+  const startDay = (first.getDay() || 7) - 1;
+  const weekHeaders = ['一','二','三','四','五','六','日'];
+  let html = `<div class="grid grid-cols-7 gap-1 text-center mb-1">${weekHeaders.map(d=>`<div class="text-[10px] font-medium" style="color:var(--ink-4);">${d}</div>`).join('')}</div><div class="grid grid-cols-7 gap-1">`;
+  for (let i = 0; i < startDay; i++) html += '<div></div>';
+  for (let d = 1; d <= last.getDate(); d++) {
+    const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = today.getDate() === d;
+    const items = interviewMap[ds];
+    const tip = items ? items.map(c => `${c.name}${c.dept?'·'+c.dept:''}`).join('\n') : '';
+    html += `
+      <div class="aspect-square flex flex-col items-center justify-center rounded text-xs cursor-default ${items?'tip':''}"
+           ${tip ? `data-tip="${esc(tip)}"` : ''}
+           style="${isToday ? 'background: var(--ink); color: var(--surface); font-weight: 600;' : items ? 'background: var(--warning-soft); color: #9a3412; font-weight: 600;' : 'color: var(--ink-3);'}">
+        <span style="font-size: 11px;">${d}</span>
+        ${items ? `<span style="font-size: 9px; line-height: 1;">${items.length}场</span>` : ''}
+      </div>`;
+  }
+  html += '</div>';
+  document.getElementById('mini-calendar').innerHTML = html;
+}
+
+// Offer 画像
+function renderOfferProfile(cs) {
+  const offers = cs.filter(c => c.status === 'Offer');
+  const el = document.getElementById('offer-profile');
+  if (offers.length === 0) {
+    el.innerHTML = `<div class="text-sm py-4 text-center" style="color: var(--ink-4);">暂无 Offer</div>
+      <div class="text-xs" style="color:var(--ink-4);line-height:1.6;">拿到第一个 Offer 后这里会自动分析「类别 / 优先级 / 渠道」分布，帮你识别哪类公司最适配。</div>`;
+    return;
+  }
+  // 按类别 / 优先级 / 渠道 聚合
+  const byCat = {}, byPri = {}, byChan = {};
+  offers.forEach(c => {
+    byCat[c.category] = (byCat[c.category]||0)+1;
+    byPri[c.priority] = (byPri[c.priority]||0)+1;
+    byChan[c.channel||'未填'] = (byChan[c.channel||'未填']||0)+1;
+  });
+  const fmt = (obj) => Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([k,v]) =>
+    `<span class="text-[11px] px-2 py-0.5 rounded mr-1 mb-1 inline-block" style="background:var(--bg-2);color:var(--ink-2);">${k} <span class="mono" style="color:var(--ink-4);">${v}</span></span>`
+  ).join('');
+  el.innerHTML = `
+    <div class="text-sm font-semibold mb-2" style="color: var(--success);">🎉 ${offers.length} 个 Offer</div>
+    <div class="text-[11px] mb-1" style="color:var(--ink-4);">类别</div>
+    <div class="mb-2">${fmt(byCat)}</div>
+    <div class="text-[11px] mb-1" style="color:var(--ink-4);">优先级</div>
+    <div class="mb-2">${fmt(byPri)}</div>
+    <div class="text-[11px] mb-1" style="color:var(--ink-4);">渠道</div>
+    <div>${fmt(byChan)}</div>
+  `;
+}
+
+function toggleTask(id) {
+  for (const wk of state.weeklyTasks) {
+    for (const t of wk.tasks) {
+      if (t.id === id) { t.done = !t.done; saveState(); renderDashboard(); return; }
+    }
+  }
+}
+
+// ============ 公司库 ============
+// 智能徽章：根据公司当前状态自动生成提醒
+function smartBadges(c) {
+  const badges = [];
+  const today = new Date();
+  const todayStr = today.toISOString().slice(0,10);
+  const daysDiff = (str) => {
+    if (!str) return null;
+    const d = new Date(str.length > 10 ? str.slice(0,10) : str);
+    return Math.floor((today - d) / 86400000);
+  };
+  // 面试日期相关
+  if (c.interviewDate && /^\d{4}-\d{2}-\d{2}/.test(c.interviewDate)) {
+    const dt = c.interviewDate.slice(0,10);
+    const diff = -daysDiff(dt);
+    if (diff === 0) badges.push({ text: '🔥 今天面试', tone: 'danger' });
+    else if (diff === 1) badges.push({ text: '⏰ 明天面试', tone: 'warning' });
+    else if (diff > 1 && diff <= 3) badges.push({ text: `📅 ${diff} 天后面试`, tone: 'accent' });
+    else if (diff < 0 && Math.abs(diff) <= 7) badges.push({ text: `🕓 ${Math.abs(diff)} 天前面试 · 待跟进`, tone: 'warning' });
+  }
+  // 已投递但卡了
+  if (['已投递','已笔试','一面','二面','三面','终面'].includes(c.status) && c.lastUpdate) {
+    const d = daysDiff(c.lastUpdate);
+    if (d > 14) badges.push({ text: `⚠️ ${d} 天未更新`, tone: 'danger' });
+    else if (d > 7) badges.push({ text: `⚠️ ${d} 天未更新`, tone: 'warning' });
+  }
+  // 信息缺失
+  if (!c.fit && !c.questions) badges.push({ text: '📝 待补匹配点', tone: 'meta' });
+  // S 级未投递警示
+  if (c.priority === 'S' && c.status === '未投递') {
+    badges.push({ text: '⭐ S 级 · 待优先投递', tone: 'accent' });
+  }
+  return badges;
+}
+
+function badgeHTML(b) {
+  const styleMap = {
+    danger: 'background: var(--danger-soft); color: #991b1b; border: 1px solid #fecaca;',
+    warning: 'background: var(--warning-soft); color: #9a3412; border: 1px solid #fed7aa;',
+    accent: 'background: var(--accent-soft); color: #0050b3; border: 1px solid #bfdbfe;',
+    success: 'background: var(--success-soft); color: #14532d; border: 1px solid #bbf7d0;',
+    meta: 'background: var(--bg-2); color: var(--ink-3); border: 1px solid var(--line);',
+  };
+  return `<span class="text-[10px] px-2 py-0.5 rounded font-medium" style="${styleMap[b.tone]||styleMap.meta}">${b.text}</span>`;
+}
+
+function renderCompanies() {
+  const search = document.getElementById('company-search').value.toLowerCase();
+  const cat = document.getElementById('company-filter-cat').value;
+  const pri = document.getElementById('company-filter-pri').value;
+  const status = document.getElementById('company-filter-status').value;
+  let filtered = state.companies.filter(c => {
+    if (cat && c.category !== cat) return false;
+    if (pri && c.priority !== pri) return false;
+    if (status && c.status !== status) return false;
+    if (search && !((c.name||'')+(c.dept||'')+(c.products||'')+(c.fit||'')+(c.questions||'')).toLowerCase().includes(search)) return false;
+    return true;
+  });
+  // 排序：先按手动排序权重 _order（拖拽设置），再按优先级 S>A>B>C
+  const priWeight = {S:0, A:1, B:2, C:3};
+  filtered.sort((a,b) => {
+    const oa = a._order ?? 999, ob = b._order ?? 999;
+    if (oa !== ob) return oa - ob;
+    return (priWeight[a.priority]||9) - (priWeight[b.priority]||9);
+  });
+  document.getElementById('company-count').textContent = filtered.length;
+  document.getElementById('companies-grid').innerHTML = filtered.length ? filtered.map(c => {
+    const badges = smartBadges(c);
+    return `
+    <div class="card p-4 anim-fade" draggable="true"
+         data-cid="${c.id}"
+         ondragstart="onDragStart(event)" ondragover="onDragOver(event)" ondrop="onDrop(event)" ondragend="onDragEnd(event)"
+         onclick="editCompany('${c.id}')" style="cursor: pointer;">
+      <div class="flex items-start gap-3 mb-3">
+        ${logoHTML(c, 'lg')}
+        <div class="flex-1 min-w-0">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <div class="font-semibold text-sm">${c.name}</div>
+              ${c.dept ? `<span class="dept-badge">${c.dept}</span>` : ''}
+            </div>
+            <span class="priority-${c.priority} text-xs px-2 py-0.5 rounded-full flex-shrink-0">${c.priority}</span>
+          </div>
+          <div class="text-xs mt-1 cat-${c.category}" style="font-weight: 500;">${c.category}<span style="color: var(--ink-4); font-weight: normal;"> · ${c.channel||'未填渠道'}</span></div>
+        </div>
+      </div>
+      ${badges.length ? `<div class="flex flex-wrap gap-1 mb-2">${badges.map(badgeHTML).join('')}</div>` : ''}
+      <div class="text-xs mb-1.5" style="color: var(--ink-2);">📦 ${c.products||'-'}</div>
+      <div class="text-xs mb-1.5" style="color: var(--success);">✓ ${c.fit||'-'}</div>
+      <div class="text-xs mb-3" style="color: var(--warning); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;" title="${c.questions||''}">❓ ${c.questions||'-'}</div>
+      <div class="flex justify-between items-center pt-3 border-t" style="border-color: var(--line-2);">
+        <div class="flex items-center gap-2">
+          <span class="status-${c.status} text-xs px-2 py-0.5 rounded">${c.status}</span>
+          ${(() => {
+            const r = state.resumes && state.resumes.find(x => x.id === (c.resumeId||'default'));
+            return r ? `<span class="text-[10px] px-1.5 py-0.5 rounded" style="background:var(--bg-2);color:var(--ink-3);border:1px solid var(--line);" title="使用简历版本：${esc(r.name)}">📄 ${esc(r.tag||r.name.slice(0,8))}</span>` : '';
+          })()}
+        </div>
+        <div class="flex gap-1">
+          <button onclick="event.stopPropagation(); cloneCompany('${c.id}')" class="btn-ghost tip" data-tip="克隆为新部门">⎘</button>
+          <button onclick="event.stopPropagation(); editCompany('${c.id}')" class="btn-ghost">编辑 →</button>
+        </div>
+      </div>
+    </div>
+  `;}).join('') : '<div class="col-span-full text-center py-16" style="color: var(--ink-4);">没有匹配的公司，试试调整筛选条件或<button onclick="addCompany()" class="text-blue-600 underline">新增一家</button></div>';
+}
+
+// ============ 拖拽排序 ============
+let _dragId = null;
+function onDragStart(e) {
+  _dragId = e.currentTarget.dataset.cid;
+  e.currentTarget.style.opacity = '0.4';
+  e.dataTransfer.effectAllowed = 'move';
+}
+function onDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  e.currentTarget.style.borderColor = 'var(--ink)';
+}
+function onDragEnd(e) {
+  e.currentTarget.style.opacity = '';
+  document.querySelectorAll('[data-cid]').forEach(el => el.style.borderColor = '');
+}
+function onDrop(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  const targetId = e.currentTarget.dataset.cid;
+  if (!_dragId || _dragId === targetId) return;
+  // 计算新顺序：把 _dragId 拖到 targetId 之前
+  const ids = state.companies.map(x => x.id);
+  const fromIdx = ids.indexOf(_dragId);
+  const toIdx = ids.indexOf(targetId);
+  if (fromIdx < 0 || toIdx < 0) return;
+  const [moved] = state.companies.splice(fromIdx, 1);
+  state.companies.splice(toIdx, 0, moved);
+  // 重新分配 _order
+  state.companies.forEach((c, i) => c._order = i);
+  saveState();
+  renderCompanies();
+  _dragId = null;
+}
+
+['company-search','company-filter-cat','company-filter-pri','company-filter-status'].forEach(id =>
+  document.getElementById(id).addEventListener('input', renderCompanies));
+
+function addCompany() {
+  const id = 'c' + Date.now();
+  state.companies.push({
+    id, name: '新公司', dept: '', domain: '', category: 'Agent平台', products: '', priority: 'B',
+    deadline: '', channel: '', fit: '', questions: '',
+    status: '未投递', applyDate: '', lastUpdate: '', interviewDate: '', customNotes: ''
+  });
+  saveState();
+  if (currentTab !== 'companies') switchTab('companies');
+  editCompany(id);
+}
+
+function cloneCompany(id) {
+  const src = state.companies.find(x => x.id === id);
+  if (!src) return;
+  const newId = 'c' + Date.now();
+  const cloned = JSON.parse(JSON.stringify(src));
+  cloned.id = newId;
+  cloned.dept = (src.dept ? src.dept + ' (副本)' : '新部门');
+  cloned.status = '未投递';
+  cloned.applyDate = '';
+  cloned.lastUpdate = '';
+  cloned.interviewDate = '';
+  cloned.customNotes = '';
+  state.companies.push(cloned);
+  saveState();
+  editCompany(newId);
+}
+
+function editCompany(id) {
+  const c = state.companies.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('modal-title').innerHTML = `
+    <div class="flex items-center gap-3">
+      ${logoHTML(c, 'lg')}
+      <div>
+        <div>编辑：${c.name}</div>
+        ${c.dept?'<span class="dept-badge mt-1 inline-block">'+c.dept+'</span>':''}
+      </div>
+    </div>
+  `;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="space-y-3 text-sm">
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-xs mb-1" style="color: var(--ink-3);">公司名 *</label>
+          <input id="ed-name" value="${esc(c.name)}" class="input w-full"></div>
+        <div><label class="block text-xs mb-1" style="color: var(--ink-3);">部门 / 业务线 <span class="text-orange-500">同公司多记录请填</span></label>
+          <input id="ed-dept" value="${esc(c.dept||'')}" placeholder="如：扣子团队 / 元宝团队 / 海螺产品组" class="input w-full"></div>
+      </div>
+      <div><label class="block text-xs mb-1" style="color: var(--ink-3);">官网域名 <span style="color: var(--ink-4);">（用于自动加载 logo，如 doubao.com）</span></label>
+        <div class="flex gap-2">
+          <input id="ed-domain" value="${esc(c.domain||'')}" placeholder="如 doubao.com / kimi.com" class="input flex-1">
+          <button type="button" onclick="resetDomain('${id}')" class="btn-soft" title="恢复为系统推荐域名">↻ 重置</button>
+        </div>
+        ${c._userSetDomain ? '<div class="text-[11px] mt-1" style="color: #ea580c;">⚠ 此域名已被你手动修改，更新版本不会覆盖</div>' : ''}
+      </div>
+      <div class="grid grid-cols-3 gap-3">
+        <div><label class="block text-xs mb-1" style="color: var(--ink-3);">类别</label>
+          <select id="ed-category" class="input w-full">
+            ${['Agent平台','智能客服','ToC内容','体制','创业'].map(x=>`<option ${c.category===x?'selected':''}>${x}</option>`).join('')}
+          </select></div>
+        <div><label class="block text-xs mb-1" style="color: var(--ink-3);">优先级</label>
+          <select id="ed-priority" class="input w-full">
+            ${['S','A','B','C'].map(x=>`<option ${c.priority===x?'selected':''}>${x}</option>`).join('')}
+          </select></div>
+        <div><label class="block text-xs mb-1" style="color: var(--ink-3);">状态</label>
+          <select id="ed-status" class="input w-full">
+            ${['未投递','已投递','已笔试','一面','二面','三面','终面','Offer','已拒'].map(x=>`<option ${c.status===x?'selected':''}>${x}</option>`).join('')}
+          </select></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-xs mb-1" style="color: var(--ink-3);">截止时间</label>
+          <input id="ed-deadline" value="${esc(c.deadline||'')}" placeholder="如 2026-07" class="input w-full"></div>
+        <div><label class="block text-xs mb-1" style="color: var(--ink-3);">投递渠道</label>
+          <input id="ed-channel" value="${esc(c.channel||'')}" placeholder="如 官网 / 内推 / 活水" class="input w-full"></div>
+      </div>
+      <div><label class="block text-xs mb-1" style="color: var(--ink-3);">产品 / 业务线介绍</label>
+        <input id="ed-products" value="${esc(c.products||'')}" class="input w-full"></div>
+      <div><label class="block text-xs mb-1" style="color: var(--ink-3);">我的匹配点</label>
+        <input id="ed-fit" value="${esc(c.fit||'')}" class="input w-full"></div>
+      <div><label class="block text-xs mb-1" style="color: var(--ink-3);">面试可能问的问题</label>
+        <textarea id="ed-questions" rows="2" class="input w-full">${esc(c.questions||'')}</textarea></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-xs mb-1" style="color: var(--ink-3);">投递日期</label>
+          <input type="date" id="ed-applyDate" value="${c.applyDate||''}" class="input w-full"></div>
+        <div><label class="block text-xs mb-1" style="color: var(--ink-3);">面试日期 / 时间</label>
+          <input id="ed-interviewDate" placeholder="如 2026-06-15 14:00" value="${esc(c.interviewDate||'')}" class="input w-full"></div>
+      </div>
+      <div><label class="block text-xs mb-1" style="color: var(--ink-3);">使用简历版本 <span style="color: var(--ink-4);">（不同公司可投不同版本）</span></label>
+        <select id="ed-resumeId" class="input w-full">
+          ${(state.resumes && state.resumes.length ? state.resumes : [{id:'default',name:'外部产品版（V33）',tag:'外部秋招'}]).map(r =>
+            `<option value="${r.id}" ${(c.resumeId||'default')===r.id?'selected':''}>${esc(r.name)}${r.tag?' · '+esc(r.tag):''}</option>`
+          ).join('')}
+        </select></div>
+      <div><label class="block text-xs mb-1" style="color: var(--ink-3);">个人笔记 <span style="color: var(--ink-4);">（HR 联系方式 / 内推人 / 进度备注，仅本地存储）</span></label>
+        <textarea id="ed-customNotes" rows="3" class="input w-full">${esc(c.customNotes||'')}</textarea></div>
+      <div class="flex justify-between gap-2 pt-4 border-t" style="border-color: var(--line);">
+        <div class="flex gap-2">
+          <button onclick="cloneCompany('${id}')" class="btn-soft tip" data-tip="基于此公司创建一个新部门记录">⎘ 克隆为新部门</button>
+          <button onclick="deleteCompany('${id}')" class="btn-soft" style="color: #dc2626;">删除</button>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="closeModal()" class="btn-soft">取消</button>
+          <button onclick="saveCompany('${id}')" class="btn-primary">保存</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function esc(s) { return (s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+// ============ Logo 渲染 ============
+// 用 Google favicon 服务（免费、稳定），失败则降级到首字母圆形
+function logoHTML(c, size = '') {
+  const cls = 'logo' + (size ? ' logo-' + size : '');
+  // 取首字母（支持中英文）
+  const initial = (c.name || '?').trim().charAt(0).toUpperCase();
+  // 按公司名 hash 选稳定背景色
+  const palette = ['#1f497d','#0066cc','#0891b2','#059669','#65a30d','#d97706','#dc2626','#db2777','#7c3aed','#475569'];
+  let h = 0;
+  for (let i = 0; i < (c.name||'').length; i++) h = (h*31 + c.name.charCodeAt(i)) & 0xfffffff;
+  const bg = palette[h % palette.length];
+  if (c.domain) {
+    const url = `https://www.google.com/s2/favicons?domain=${c.domain}&sz=64`;
+    return `<div class="${cls}" style="background:${bg};">
+      <img src="${url}" alt="${esc(c.name)}" onerror="this.style.display='none'; this.parentElement.textContent='${initial}';">
+    </div>`;
+  }
+  return `<div class="${cls}" style="background:${bg};">${initial}</div>`;
+}
+
+function saveCompany(id) {
+  const c = state.companies.find(x => x.id === id);
+  if (!c) return;
+  c.name = document.getElementById('ed-name').value;
+  c.dept = document.getElementById('ed-dept').value;
+  const newDomain = document.getElementById('ed-domain').value.trim().replace(/^https?:\/\//,'').replace(/\/.*/,'');
+  if (newDomain !== c.domain) {
+    c.domain = newDomain;
+    c._userSetDomain = true;  // 标记已被用户手动修改
+  }
+  c.category = document.getElementById('ed-category').value;
+  c.priority = document.getElementById('ed-priority').value;
+  const oldStatus = c.status;
+  c.status = document.getElementById('ed-status').value;
+  c.deadline = document.getElementById('ed-deadline').value;
+  c.channel = document.getElementById('ed-channel').value;
+  c.products = document.getElementById('ed-products').value;
+  c.fit = document.getElementById('ed-fit').value;
+  c.questions = document.getElementById('ed-questions').value;
+  c.applyDate = document.getElementById('ed-applyDate').value;
+  c.interviewDate = document.getElementById('ed-interviewDate').value;
+  const resumeIdEl = document.getElementById('ed-resumeId');
+  if (resumeIdEl) c.resumeId = resumeIdEl.value;
+  c.customNotes = document.getElementById('ed-customNotes').value;
+  if (oldStatus !== c.status || !c.lastUpdate) {
+    c.lastUpdate = new Date().toISOString().slice(0,10);
+  }
+  saveState();
+  closeModal();
+  switchTab(currentTab);
+}
+
+function deleteCompany(id) {
+  if (!confirm('确定删除此条记录？此操作不可撤销')) return;
+  state.companies = state.companies.filter(c => c.id !== id);
+  saveState();
+  closeModal();
+  switchTab(currentTab);
+}
+
+function resetDomain(id) {
+  const c = state.companies.find(x => x.id === id);
+  if (!c) return;
+  const preset = window.PRESET_DATA.companies.find(p => p.name === c.name);
+  if (preset && preset.domain) {
+    document.getElementById('ed-domain').value = preset.domain;
+    delete c._userSetDomain;
+    alert('已重置为系统推荐：' + preset.domain + '\n（保存后生效）');
+  } else {
+    alert('系统未为此公司预设推荐域名，请自行填写');
+  }
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.add('hidden');
+}
+
+// ============ 看板 ============
+function renderKanban() {
+  const stages = ['未投递','已投递','已笔试','一面','二面','三面','终面','Offer','已拒'];
+  const today = new Date();
+  document.getElementById('kanban').innerHTML = stages.map(s => {
+    const items = state.companies.filter(c => c.status === s);
+    return `
+      <div class="kb-col">
+        <div class="font-semibold text-xs mb-2 px-2 py-1 status-${s} rounded inline-block">${s} · ${items.length}</div>
+        <div class="space-y-2">
+          ${items.map(c => {
+            let stale = false;
+            if (c.lastUpdate && !['未投递','Offer','已拒'].includes(c.status)) {
+              const d = (today - new Date(c.lastUpdate))/(1000*60*60*24);
+              if (d > 7) stale = true;
+            }
+            return `
+              <div class="kb-card ${stale?'stale-warn':''}" onclick="editCompany('${c.id}')">
+                <div class="flex items-start gap-2 mb-1">
+                  ${logoHTML(c, 'sm')}
+                  <div class="flex-1 min-w-0">
+                    <div class="flex justify-between items-start gap-1">
+                      <div class="font-medium text-xs leading-tight truncate">${c.name}</div>
+                      <span class="priority-${c.priority} text-[10px] px-1.5 rounded leading-tight flex-shrink-0">${c.priority}</span>
+                    </div>
+                    ${c.dept ? `<div class="dept-badge inline-block mt-1">${c.dept}</div>` : ''}
+                  </div>
+                </div>
+                <div class="text-[10px]" style="color: var(--ink-4);">${c.category}</div>
+                ${c.interviewDate?`<div class="text-[10px] mt-1" style="color: var(--accent);">📅 ${c.interviewDate}</div>`:''}
+                ${stale?`<div class="text-[10px] mt-1" style="color: #ea580c;">⚠️ 7+ 天未更新</div>`:''}
+              </div>
+            `;
+          }).join('')}
+          ${items.length===0 ? '<div class="text-[11px] text-center py-4" style="color: var(--ink-4);">空</div>' : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============ 题库 ============
+function renderQA() {
+  const cats = [...new Set(state.questions.map(q=>q.category))];
+  const select = document.getElementById('qa-filter-cat');
+  if (select.options.length <= 1) {
+    cats.forEach(c => {
+      const o = document.createElement('option');
+      o.value = c; o.textContent = c;
+      select.appendChild(o);
+    });
+  }
+  const search = document.getElementById('qa-search').value.toLowerCase();
+  const cat = select.value;
+  const filtered = state.questions.filter(q => {
+    if (cat && q.category !== cat) return false;
+    if (search && !(q.q+q.a).toLowerCase().includes(search)) return false;
+    return true;
+  });
+  document.getElementById('qa-list').innerHTML = filtered.map(q => {
+    const askedBy = q.askedBy || [];
+    return `
+    <details class="card p-4">
+      <summary class="flex justify-between items-center gap-3">
+        <div class="flex items-center gap-2 flex-1 min-w-0">
+          <span class="text-xs px-2 py-0.5 rounded flex-shrink-0" style="background: var(--bg-2); color: var(--ink-2); border: 1px solid var(--line);">${q.category}</span>
+          <span class="font-medium text-sm truncate">${q.q}</span>
+          ${askedBy.length ? `<span class="text-[10px] px-1.5 py-0.5 rounded flex-shrink-0" style="background: var(--success-soft); color: #14532d; font-weight: 500;" title="已在 ${askedBy.length} 家公司面试中遇到">🎯 实战 ${askedBy.length}</span>` : ''}
+        </div>
+        <span class="text-xs flex-shrink-0" style="color: var(--ink-4);">展开</span>
+      </summary>
+      <div class="mt-3 pt-3 border-t text-sm whitespace-pre-wrap leading-relaxed" style="color: var(--ink-2); border-color: var(--line-2);">${q.a}</div>
+      <div class="mt-3 pt-3 border-t" style="border-color: var(--line-2);">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-meta">实战记录：</span>
+          ${askedBy.length ? askedBy.map((a,i) => `<span class="text-[11px] px-2 py-0.5 rounded inline-flex items-center gap-1" style="background: var(--success-soft); color: #14532d;">${esc(a)} <button onclick="removeAskedBy('${q.id}', ${i})" style="opacity:.5;" class="hover:opacity-100">×</button></span>`).join('') : '<span class="text-meta">还没记录</span>'}
+          <button onclick="addAskedBy('${q.id}')" class="btn-soft text-[11px]" style="padding: 2px 8px;">+ 标记被问过</button>
+        </div>
+      </div>
+    </details>
+  `;}).join('');
+}
+function addAskedBy(qid) {
+  const company = prompt('哪家公司的面试中遇到过这道题？\n（可填公司名 + 部门，如：腾讯·ADP）');
+  if (!company) return;
+  const q = state.questions.find(x => x.id === qid);
+  if (!q) return;
+  if (!q.askedBy) q.askedBy = [];
+  q.askedBy.push(company.trim());
+  saveState();
+  renderQA();
+}
+function removeAskedBy(qid, idx) {
+  const q = state.questions.find(x => x.id === qid);
+  if (!q || !q.askedBy) return;
+  q.askedBy.splice(idx, 1);
+  saveState();
+  renderQA();
+}
+['qa-search','qa-filter-cat'].forEach(id =>
+  document.getElementById(id).addEventListener('input', renderQA));
+function toggleAllAnswers() {
+  const allOpen = [...document.querySelectorAll('#qa-list details')].every(d => d.open);
+  document.querySelectorAll('#qa-list details').forEach(d => d.open = !allOpen);
+}
+
+// ============ 模拟卡片 ============
+function renderQuiz() {
+  const q = state.questions[quizIdx];
+  document.getElementById('quiz-idx').textContent = quizIdx+1;
+  document.getElementById('quiz-total').textContent = state.questions.length;
+  document.getElementById('quiz-cat').textContent = q.category;
+  document.getElementById('quiz-q').textContent = q.q;
+  const a = document.getElementById('quiz-a-wrap');
+  a.textContent = q.a;
+  a.classList.add('hidden');
+  quizRevealed = false;
+  document.getElementById('quiz-reveal-btn').textContent = '🔍 显示答案';
+  const m = q.mastery !== undefined ? q.mastery : null;
+  document.getElementById('quiz-mastery').textContent = m !== null ? `当前标记：${['未掌握','部分会','基本会','完全会'][m]}` : '尚未标记';
+}
+function quizPrev() { quizIdx = (quizIdx-1+state.questions.length) % state.questions.length; renderQuiz(); }
+function quizNext() { quizIdx = (quizIdx+1) % state.questions.length; renderQuiz(); }
+function quizRandom() { quizIdx = Math.floor(Math.random()*state.questions.length); renderQuiz(); }
+function quizReveal() {
+  quizRevealed = !quizRevealed;
+  document.getElementById('quiz-a-wrap').classList.toggle('hidden', !quizRevealed);
+  document.getElementById('quiz-reveal-btn').textContent = quizRevealed ? '🙈 隐藏答案' : '🔍 显示答案';
+}
+function quizMark(level) {
+  state.questions[quizIdx].mastery = level;
+  saveState();
+  renderQuiz();
+}
+
+// ============ 知识自检 ============
+function renderConcepts() {
+  const cats = [...new Set(state.concepts.map(c=>c.category))];
+  const select = document.getElementById('concept-filter-cat');
+  if (select.options.length <= 1) {
+    cats.forEach(c => {
+      const o = document.createElement('option');
+      o.value = c; o.textContent = c;
+      select.appendChild(o);
+    });
+  }
+  const search = document.getElementById('concept-search').value.toLowerCase();
+  const cat = select.value;
+  const lvl = document.getElementById('concept-filter-level').value;
+  const filtered = state.concepts.filter(c => {
+    if (cat && c.category !== cat) return false;
+    if (lvl !== '' && c.level !== parseInt(lvl)) return false;
+    if (search && !(c.term+c.def).toLowerCase().includes(search)) return false;
+    return true;
+  });
+  for (let i=0;i<4;i++) {
+    document.getElementById('concept-stat-'+i).textContent =
+      ['未学','知道','理解','会讲'][i] + ' ' + state.concepts.filter(c=>c.level===i).length;
+  }
+  document.getElementById('concepts-grid').innerHTML = filtered.length ? filtered.map(c => `
+    <div class="card p-4 flex gap-3 items-start">
+      <button onclick="cycleLevel('${c.id}')" class="level-${c.level} w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm flex-shrink-0 hover:scale-110 transition" title="点击切换掌握度">${c.level}</button>
+      <div class="flex-1 min-w-0">
+        <div class="flex justify-between items-baseline gap-2">
+          <div class="font-semibold text-sm">${c.term}</div>
+          <span class="text-xs flex-shrink-0" style="color: var(--ink-4);">${c.category}</span>
+        </div>
+        <div class="text-xs mt-1.5 leading-relaxed" style="color: var(--ink-2);">${c.def}</div>
+      </div>
+    </div>
+  `).join('') : '<div class="col-span-full text-center py-12" style="color: var(--ink-4);">没有匹配的概念</div>';
+}
+function cycleLevel(id) {
+  const c = state.concepts.find(x => x.id === id);
+  c.level = (c.level + 1) % 4;
+  c.lastReview = new Date().toISOString().slice(0,10);
+  saveState();
+  renderConcepts();
+}
+['concept-search','concept-filter-cat','concept-filter-level'].forEach(id =>
+  document.getElementById(id).addEventListener('input', renderConcepts));
+
+// ============ 反向提问 ============
+function renderReverse() {
+  document.getElementById('reverse-list').innerHTML = Object.entries(state.reverseQuestions).map(([k,v]) => `
+    <div class="card p-5">
+      <div class="font-semibold mb-3 text-sm" style="color: var(--brand);">${k}</div>
+      <div class="space-y-1">
+        ${v.map((q,i) => `
+          <div class="flex items-center gap-2 py-2 px-2 hover:bg-gray-50 rounded transition">
+            <span class="text-xs w-6 flex-shrink-0" style="color: var(--ink-4);">${i+1}.</span>
+            <span class="flex-1 text-sm">${q}</span>
+            <button onclick="copyText(this, '${q.replace(/'/g, "\\'")}')" class="btn-ghost flex-shrink-0">复制</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+function copyText(btn, text) {
+  navigator.clipboard.writeText(text);
+  const old = btn.textContent;
+  btn.textContent = '✓ 已复制';
+  btn.style.color = '#059669';
+  setTimeout(() => {
+    btn.textContent = old;
+    btn.style.color = '';
+  }, 1200);
+}
+
+// ============ 简历版本管理 ============
+// 内置预设：自动从这些文件灌进 IndexedDB（首次打开）
+const PRESET_RESUMES = [
+  { id: 'default', file: 'resume.pdf',
+    name: '外部产品版（V33）', filename: '于泽龙简历-AI产品经理.pdf',
+    tag: '外部秋招', notes: '主投外部互联网公司 / Agent 平台 / ToC 产品岗' },
+  { id: 'csig', file: 'resume_csig.pdf',
+    name: 'CSIG 活水版（V37）', filename: '于泽龙简历-CSIG活水版.pdf',
+    tag: '活水', notes: '腾讯内部活水转岗专用 / 同部门 PM Leader 可见' },
+];
+
+async function initDefaultResume() {
+  for (const p of PRESET_RESUMES) {
+    try {
+      const existing = await dbGet(p.id);
+      if (existing) {
+        // 元数据缺失则补
+        if (!state.resumes.find(x => x.id === p.id)) {
+          state.resumes.push({
+            id: p.id, name: p.name, filename: p.filename,
+            tag: p.tag, size: existing.blob.size,
+            uploadedAt: new Date().toISOString().slice(0,10), notes: p.notes
+          });
+          saveState();
+        }
+        continue;
+      }
+      const r = await fetch(p.file);
+      if (!r.ok) continue;
+      const blob = await r.blob();
+      await dbPut({ id: p.id, blob, name: p.filename });
+      if (!state.resumes.find(x => x.id === p.id)) {
+        state.resumes.push({
+          id: p.id, name: p.name, filename: p.filename,
+          tag: p.tag, size: blob.size,
+          uploadedAt: new Date().toISOString().slice(0,10), notes: p.notes
+        });
+        saveState();
+      }
+    } catch(e) { console.warn('preset resume init failed:', p.id, e); }
+  }
+}
+
+async function renderResume() {
+  // 兜底：iframe 立即显示静态 resume.pdf（即使 IndexedDB 失败也能看到内容）
+  const iframe = document.getElementById('resume-iframe');
+  if (iframe && (!iframe.src || iframe.src === 'about:blank' || iframe.src.endsWith('/'))) {
+    iframe.src = 'resume.pdf';
+  }
+
+  await initDefaultResume();
+
+  // 同步 IndexedDB ↔ 元数据
+  let allRecords = [];
+  try { allRecords = await dbAll(); } catch(e) { console.warn(e); }
+  const realIds = new Set(allRecords.map(r => r.id));
+  state.resumes = state.resumes.filter(r => realIds.has(r.id));
+  for (const r of allRecords) {
+    if (!state.resumes.find(x => x.id === r.id)) {
+      state.resumes.push({
+        id: r.id, name: r.name || '未命名', filename: r.name || 'resume.pdf',
+        tag: '', size: r.blob.size, uploadedAt: '', notes: ''
+      });
+    }
+  }
+  saveState();
+
+  // 当前默认简历预览
+  const defaultId = state.defaultResumeId || 'default';
+  const meta = state.resumes.find(r => r.id === defaultId)
+            || state.resumes.find(r => r.id === 'default')
+            || state.resumes[0];
+  if (meta) {
+    document.getElementById('resume-current-name').textContent = meta.name;
+    document.getElementById('resume-current-meta').textContent =
+      `${meta.filename} · ${(meta.size/1024).toFixed(0)} KB · 上传于 ${meta.uploadedAt || '未知'}` +
+      (meta.tag ? ` · 标签 ${meta.tag}` : '');
+    try {
+      const rec = await dbGet(meta.id);
+      if (rec && rec.blob) {
+        if (currentResumeBlob) URL.revokeObjectURL(currentResumeBlob);
+        currentResumeBlob = URL.createObjectURL(rec.blob);
+        iframe.src = currentResumeBlob;
+      }
+    } catch(e) { /* 已经有兜底 resume.pdf 了 */ }
+  } else {
+    document.getElementById('resume-current-name').textContent = '加载中...';
+    document.getElementById('resume-current-meta').textContent = 'IndexedDB 初始化中，稍候刷新';
+  }
+
+  // 版本列表
+  document.getElementById('resume-count').textContent = state.resumes.length;
+  document.getElementById('resume-list').innerHTML = state.resumes.length ? state.resumes.map(r => {
+    const isDefault = r.id === defaultId;
+    const isPreset = PRESET_RESUMES.find(p => p.id === r.id);
+    return `
+      <div class="flex items-center gap-3 p-3 rounded-lg border" style="border-color: ${isDefault ? 'var(--ink)' : 'var(--line)'}; background: ${isDefault ? '#fafafa' : 'white'};">
+        <div class="w-10 h-10 rounded flex items-center justify-center flex-shrink-0" style="background: ${isDefault ? 'var(--ink)' : 'var(--bg-2)'}; color: ${isDefault ? 'white' : 'var(--ink-3)'};">📄</div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-medium text-sm">${esc(r.name)}</span>
+            ${r.tag ? `<span class="dept-badge">${esc(r.tag)}</span>` : ''}
+            ${isDefault ? '<span class="text-[10px] px-2 py-0.5 rounded" style="background: var(--ink); color: white;">默认预览</span>' : ''}
+            ${isPreset ? '<span class="text-[10px] px-2 py-0.5 rounded" style="background: #fef3c7; color: #92400e;">预设</span>' : ''}
+          </div>
+          <div class="text-xs mt-0.5" style="color: var(--ink-4);">${esc(r.filename)} · ${(r.size/1024).toFixed(0)} KB · ${r.uploadedAt || '-'}</div>
+          ${r.notes ? `<div class="text-xs mt-1" style="color: var(--ink-3);">${esc(r.notes)}</div>` : ''}
+        </div>
+        <div class="flex gap-1 flex-shrink-0">
+          ${!isDefault ? `<button onclick="setDefaultResume('${r.id}')" class="btn-soft text-xs">设为默认</button>` : ''}
+          <button onclick="editResumeMeta('${r.id}')" class="btn-soft text-xs">编辑信息</button>
+          <button onclick="downloadResumeFile('${r.id}')" class="btn-soft text-xs">⬇</button>
+          ${!isPreset ? `<button onclick="deleteResume('${r.id}')" class="btn-soft text-xs" style="color: #dc2626;">删除</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('') : '<div class="text-center py-8 text-sm" style="color: var(--ink-4);">加载中...</div>';
+}
+
+async function uploadResume(e) {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  if (file.type !== 'application/pdf') {
+    alert('请上传 PDF 文件');
+    return;
+  }
+  if (file.size > 20 * 1024 * 1024) {
+    if (!confirm('文件超过 20MB，确定要上传吗？')) return;
+  }
+
+  // 检测重名/重复内容
+  const sameFileName = state.resumes.find(r => r.filename === file.name);
+  const sameSize = state.resumes.filter(r => r.size === file.size);
+  if (sameFileName || sameSize.length > 0) {
+    const hint = sameFileName
+      ? `已有同名文件「${sameFileName.name}」（${(sameFileName.size/1024).toFixed(0)} KB）`
+      : `已有 ${sameSize.length} 个同样大小的文件`;
+    if (!confirm(`提示：${hint}。\n\n本次上传将作为新版本【追加】（不会覆盖任何已有简历）。\n\n继续上传？`)) {
+      return;
+    }
+  }
+
+  // 生成不重复的默认显示名
+  const baseName = file.name.replace(/\.pdf$/i, '');
+  let defaultName = baseName;
+  let suffix = 2;
+  while (state.resumes.find(r => r.name === defaultName)) {
+    defaultName = `${baseName} (${suffix})`;
+    suffix++;
+  }
+
+  const id = 'r' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+  await dbPut({ id, blob: file, name: file.name });
+  state.resumes.push({
+    id,
+    name: defaultName,
+    filename: file.name,
+    tag: '',
+    size: file.size,
+    uploadedAt: new Date().toISOString().slice(0,10),
+    notes: ''
+  });
+  saveState();
+  // 上传后立即让用户填元信息（让用户主动确认这是一条新版本）
+  editResumeMeta(id);
+  renderResume();
+}
+
+function editResumeMeta(id) {
+  const r = state.resumes.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('resume-meta-body').innerHTML = `
+    <div><label class="block text-xs mb-1" style="color: var(--ink-3);">显示名 *</label>
+      <input id="rm-name" value="${esc(r.name)}" placeholder="如：CSIG 活水版 / 央国企稳健版" class="input w-full"></div>
+    <div><label class="block text-xs mb-1" style="color: var(--ink-3);">标签 <span style="color: var(--ink-4);">（用于分类，如 外部秋招 / 活水 / 央国企）</span></label>
+      <input id="rm-tag" value="${esc(r.tag||'')}" placeholder="如 外部秋招" class="input w-full"></div>
+    <div><label class="block text-xs mb-1" style="color: var(--ink-3);">备注 <span style="color: var(--ink-4);">（适用场景 / 主推公司）</span></label>
+      <textarea id="rm-notes" rows="3" class="input w-full">${esc(r.notes||'')}</textarea></div>
+    <div class="text-xs" style="color: var(--ink-4);">文件名：${esc(r.filename)} · ${(r.size/1024).toFixed(0)} KB</div>
+    <div class="flex justify-end gap-2 pt-3 border-t" style="border-color: var(--line);">
+      <button onclick="closeResumeMetaModal()" class="btn-soft">取消</button>
+      <button onclick="saveResumeMeta('${id}')" class="btn-primary">保存</button>
+    </div>
+  `;
+  document.getElementById('resume-meta-modal').classList.remove('hidden');
+}
+
+function saveResumeMeta(id) {
+  const r = state.resumes.find(x => x.id === id);
+  if (!r) return;
+  r.name = document.getElementById('rm-name').value || '未命名';
+  r.tag = document.getElementById('rm-tag').value;
+  r.notes = document.getElementById('rm-notes').value;
+  saveState();
+  closeResumeMetaModal();
+  renderResume();
+}
+
+function closeResumeMetaModal() {
+  document.getElementById('resume-meta-modal').classList.add('hidden');
+}
+
+function setDefaultResume(id) {
+  state.defaultResumeId = id;
+  saveState();
+  renderResume();
+}
+
+async function deleteResume(id) {
+  if (PRESET_RESUMES.find(p => p.id === id)) {
+    alert('预设简历不可删除。如想替换内容，请上传新版本并设为默认。');
+    return;
+  }
+  if (!confirm('确定删除此简历版本？已绑定此版本的公司将自动回退到默认简历。')) return;
+  await dbDel(id);
+  state.resumes = state.resumes.filter(r => r.id !== id);
+  // 清理公司绑定
+  state.companies.forEach(c => { if (c.resumeId === id) c.resumeId = 'default'; });
+  if (state.defaultResumeId === id) state.defaultResumeId = state.resumes[0] ? state.resumes[0].id : 'default';
+  saveState();
+  renderResume();
+}
+
+async function downloadResumeFile(id) {
+  const rec = await dbGet(id);
+  if (!rec) return;
+  const meta = state.resumes.find(r => r.id === id);
+  const url = URL.createObjectURL(rec.blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = meta ? meta.filename : 'resume.pdf';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function downloadCurrentResume() {
+  await downloadResumeFile(state.defaultResumeId || 'default');
+}
+
+// 给某公司选定简历版本（用于卡片下拉）
+function setCompanyResume(companyId, resumeId) {
+  const c = state.companies.find(x => x.id === companyId);
+  if (!c) return;
+  c.resumeId = resumeId;
+  saveState();
+}
+
+// ============ 全局快捷键 ============
+document.addEventListener('keydown', (e) => {
+  // 输入框中不响应数字键和单字母快捷键（除了 Esc）
+  const inEditor = ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName);
+
+  // Esc 关模态框
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-backdrop').forEach(m => {
+      if (!m.classList.contains('hidden')) m.classList.add('hidden');
+    });
+    return;
+  }
+
+  if (inEditor && !((e.metaKey || e.ctrlKey))) return;
+
+  // ⌘/ 聚焦搜索（按当前 Tab 决定聚焦哪个输入框）
+  if ((e.metaKey || e.ctrlKey) && e.key === '/') {
+    e.preventDefault();
+    const map = { companies: 'company-search', qa: 'qa-search', concepts: 'concept-search' };
+    const id = map[currentTab];
+    if (id) document.getElementById(id)?.focus();
+    else { switchTab('companies'); setTimeout(() => document.getElementById('company-search')?.focus(), 50); }
+    return;
+  }
+
+  // ⌘N 新增公司
+  if ((e.metaKey || e.ctrlKey) && (e.key === 'n' || e.key === 'N')) {
+    e.preventDefault();
+    addCompany();
+    return;
+  }
+
+  // 数字 1-8 切换 Tab
+  if (!inEditor && /^[1-8]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    const tabs = ['dashboard','companies','apply','qa','quiz','concepts','reverse','resume'];
+    const idx = parseInt(e.key) - 1;
+    if (tabs[idx]) {
+      e.preventDefault();
+      switchTab(tabs[idx]);
+    }
+    return;
+  }
+
+  // ? 显示快捷键帮助
+  if (!inEditor && e.key === '?' && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault();
+    showShortcutsHelp();
+  }
+});
+
+function showShortcutsHelp() {
+  const items = [
+    ['1 - 8', '切换 Tab'],
+    ['⌘ /', '聚焦搜索'],
+    ['⌘ N', '新增公司'],
+    ['Esc', '关闭弹窗'],
+    ['?', '显示此帮助'],
+  ];
+  document.getElementById('modal-title').textContent = '⌨️ 键盘快捷键';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="space-y-2 text-sm">
+      ${items.map(([k,v]) => `
+        <div class="flex justify-between items-center py-2 border-b" style="border-color: var(--line-2);">
+          <span style="color: var(--ink-2);">${v}</span>
+          <kbd class="px-2 py-1 rounded text-xs mono" style="background: var(--bg-2); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 1px 0 var(--line);">${k}</kbd>
+        </div>
+      `).join('')}
+      <div class="text-meta mt-3" style="line-height: 1.6;">提示：在输入框中时数字键和单字母不会触发；⌘ 在 Windows 是 Ctrl。</div>
+    </div>
+  `;
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+// ============ 启动 ============
+renderDashboard();
+// 后台预热：第一次打开自动把 resume.pdf + 活水版 灌进 IndexedDB
+initDefaultResume().then(() => {
+  // 如果用户当前已经在简历 Tab，重新渲染一次
+  if (currentTab === 'resume') renderResume();
+});
+</script>
+</body>
+</html>
